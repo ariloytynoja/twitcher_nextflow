@@ -62,7 +62,7 @@ cd twitcher_hifi_nf/data/
 bam=https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/PacBio_HiFi-Revio_20231031/HG002_PacBio-HiFi-Revio_20231031_48x_GRCh38-GIABv3.bam
 
 samtools view -h  -Obam -o HG002_PacBio-HiFi-Revio_part.bam $bam chr21 chr22
-samtools index data/HG002_PacBio-HiFi-Revio_part.bam
+samtools index HG002_PacBio-HiFi-Revio_part.bam
 
 cd ../
 
