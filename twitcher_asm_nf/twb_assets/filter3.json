@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "type": "group",
+  "id": "group-root",
+  "combinator": "and",
+  "negated": false,
+  "children": [
+    {
+      "type": "rule",
+      "id": "rule-37b8468a-e70d-4510-9aad-ac353f2d73ca",
+      "scope": "observation",
+      "column": "ts_2_3_max",
+      "operator": "gte",
+      "value": "10",
+      "value_type": "number"
+    },
+    {
+      "type": "rule",
+      "id": "rule-379bee73-136d-468d-b376-130953ef9cc2",
+      "scope": "observation",
+      "column": "tsm_copy_identity",
+      "operator": "eq",
+      "value": "1",
+      "value_type": "number"
+    },
+    {
+      "type": "rule",
+      "id": "rule-a0801dfd-208f-4e21-b559-1d40a1324614",
+      "scope": "observation",
+      "column": "duplicate_group_is_representative",
+      "operator": "eq",
+      "value": "1",
+      "value_type": "number"
+    },
+    {
+      "type": "rule",
+      "id": "rule-7cc5dba4-cf7d-4024-8eba-671dc895110b",
+      "scope": "observation",
+      "column": "identity_20bp_upstream",
+      "operator": "gte",
+      "value": "0.9",
+      "value_type": "number"
+    },
+    {
+      "type": "rule",
+      "id": "rule-f04cd44c-a000-4cae-9b27-e73ebf220bfc",
+      "scope": "observation",
+      "column": "identity_20bp_downstream",
+      "operator": "gte",
+      "value": "0.9",
+      "value_type": "number"
+    },
+    {
+      "type": "rule",
+      "id": "rule-7b6c7869-54b0-42f1-83cf-797c3ae0b6ad",
+      "scope": "observation",
+      "column": "delta_total_edit_bp",
+      "operator": "gte",
+      "value": "2",
+      "value_type": "number"
+    },
+    {
+      "version": 1,
+      "type": "group",
+      "id": "group-056de3fe-65f4-46f4-a2e0-287461b24201",
+      "combinator": "or",
+      "negated": false,
+      "children": [
+        {
+          "version": 1,
+          "type": "group",
+          "id": "group-b8ccedfa-c257-4952-a219-9511f2475d15",
+          "combinator": "and",
+          "negated": false,
+          "children": [
+            {
+              "type": "rule",
+              "id": "rule-b4eab59a-2e0f-4454-ba27-aec3845d057e",
+              "scope": "observation",
+              "column": "delta_total_mismatch_bp",
+              "operator": "gte",
+              "value": "1",
+              "value_type": "number"
+            }
+          ]
+        },
+        {
+          "version": 1,
+          "type": "group",
+          "id": "group-e16b4064-390c-4d7e-84f6-e4b84ec29a2b",
+          "combinator": "and",
+          "negated": false,
+          "children": [
+            {
+              "type": "rule",
+              "id": "rule-18898b40-0f8f-4de4-aba6-13dc70699195",
+              "scope": "observation",
+              "column": "delta_total_insertion_bp",
+              "operator": "gte",
+              "value": "1",
+              "value_type": "number"
+            },
+            {
+              "type": "rule",
+              "id": "rule-88943d08-66ca-4ab7-87e1-390d22528e39",
+              "scope": "observation",
+              "column": "delta_total_deletion_bp",
+              "operator": "gte",
+              "value": "1",
+              "value_type": "number"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -147,8 +147,11 @@ workflow {
         DOWNLOAD_REPEATMASK.out.masking_tbi
     )
 
+    twb_filter3_ch = Channel.fromPath(params.twb_filter3, checkIfExists: true)
+
     // Filter and concatenate processed CSVs
     TWB_FILTER(
-        TWB_PROCESS.out.csv.groupTuple()
+        TWB_PROCESS.out.csv.groupTuple(),
+        twb_filter3_ch
     )
 }
