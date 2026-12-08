@@ -12,6 +12,7 @@ process TWB_FILTER {
 
     input:
     tuple val(sample), path(csvs)
+    path(twb_filter3)
 
     output:
     tuple val(sample), path("${sample}.*filter1.csv"), emit: filter1, optional: true
@@ -38,6 +39,7 @@ process TWB_FILTER {
                 -f duplicate_group_is_representative:eq:1 \
                 -f repeat_overlap:eq:0 \
                 -f delta_total_edit_bp:gte:2 \
+                --sample-label '""=foo' \
                 -R \${name}.filter1.report.json
 
             twb cli -O \${name}.filter1.csv \
@@ -47,18 +49,13 @@ process TWB_FILTER {
                 -f duplicate_group_is_representative:eq:1 \
                 -f repeat_overlap:eq:0 \
                 -f delta_total_edit_bp:gte:2 \
+                --sample-label '""=foo' \
                 -R \${name}.filter2.report.json
 
             twb cli -O \${name}.filter2.csv \
                 -o \${name}.filter3.csv \
-                -f ts_2_3_max:gte:10 \
-                -f tsm_copy_identity:eq:1 \
-                -f duplicate_group_is_representative:eq:1 \
-                -f delta_total_mismatch_bp:gte:1 \
-                -f delta_total_edit_bp:gte:2 \
-                -f repeat_overlap:eq:0 \
-                -f identity_20bp_upstream:gte:0.9 \
-                -f identity_20bp_downstream:gte:0.9 \
+                --query-json ${twb_filter3} \
+                --sample-label '""=foo' \
                 -R \${name}.filter3.report.json
         fi
     done
