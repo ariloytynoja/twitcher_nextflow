@@ -46,6 +46,9 @@ workflow {
     // Download precomputed db-files for faster analysis
     if (params.download_db) {
         DOWNLOAD_DATABASE(TWITCHER_VERSION.out.version)
+        db_download_done = DOWNLOAD_DATABASE.out.done
+    } else {
+        db_download_done = Channel.value(true)
     }
 
     if (params.bam) {
@@ -113,7 +116,7 @@ workflow {
             .combine(DOWNLOAD_STRATIFICATION.out.bed)
             .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
             .combine(chromosomes_ch)
-            .combine(DOWNLOAD_DATABASE.out.done)
+            .combine(db_download_done)
             
         TWITCHER_VCF(twitcher_input_ch)
         csv_ch = TWITCHER_VCF.out.csv
@@ -130,7 +133,7 @@ workflow {
             .combine(DOWNLOAD_STRATIFICATION.out.bed)
             .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
             .combine(chromosomes_ch)
-            .combine(DOWNLOAD_DATABASE.out.done)
+            .combine(db_download_done)
             
         TWITCHER_VCF_PHASED(twitcher_input_ch)
         csv_ch = TWITCHER_VCF_PHASED.out.csv
