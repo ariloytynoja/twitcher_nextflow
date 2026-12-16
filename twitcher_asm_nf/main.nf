@@ -47,6 +47,9 @@ workflow {
     // Download precomputed db-files for faster analysis
     if (params.download_db) {
         DOWNLOAD_DATABASE(TWITCHER_VERSION.out.version)
+        db_download_done = DOWNLOAD_DATABASE.out.done
+    } else {
+        db_download_done = Channel.value(true)
     }
 
     if (params.bam) {
@@ -123,7 +126,7 @@ workflow {
         .combine(DOWNLOAD_STRATIFICATION.out.bed)
         .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
         .combine(chromosomes_ch)
-        .combine(DOWNLOAD_DATABASE.out.done)
+        .combine(db_download_done)
 
     TWITCHER_BAM(twitcher_input_ch)
 
