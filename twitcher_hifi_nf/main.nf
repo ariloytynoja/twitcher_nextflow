@@ -45,8 +45,11 @@ workflow {
     if (params.download_db) {
         DOWNLOAD_DATABASE(TWITCHER_VERSION.out.version)
         db_download_done = DOWNLOAD_DATABASE.out.done
+        db_directory = DOWNLOAD_DATABASE.out.db_dir
     } else {
         db_download_done = Channel.value(true)
+        db_directory     = TWITCHER_VERSION.out.version
+                           .map { version -> "${params.db_dir}/${version}" }
     }
 
     // Analyse pre-aligned BAM 
@@ -87,7 +90,7 @@ workflow {
         .combine(DOWNLOAD_STRATIFICATION.out.bed)
         .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
         .combine(chromosomes_ch)
-        .combine(db_download_done)
+        .combine(db_directory)
 
     TWITCHER_BAM(twitcher_input_ch)
 

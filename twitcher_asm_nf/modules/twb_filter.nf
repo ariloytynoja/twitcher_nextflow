@@ -15,9 +15,9 @@ process TWB_FILTER {
     path(twb_filter3)
 
     output:
-    tuple val(sample), path("${sample}.filter1.csv"), emit: filter1, optional: true
-    tuple val(sample), path("${sample}.filter2.csv"), emit: filter2, optional: true
-    tuple val(sample), path("${sample}.filter3.csv"), emit: filter3, optional: true
+    tuple val(sample), path("${sample}.filter1.csv.gz"), emit: filter1, optional: true
+    tuple val(sample), path("${sample}.filter2.csv.gz"), emit: filter2, optional: true
+    tuple val(sample), path("${sample}.filter3.csv.gz"), emit: filter3, optional: true
     tuple val(sample), path("${sample}.filter1.report.json"), emit: filter1_report, optional: true
     tuple val(sample), path("${sample}.filter2.report.json"), emit: filter2_report, optional: true
     tuple val(sample), path("${sample}.filter3.report.json"), emit: filter3_report, optional: true
@@ -26,7 +26,7 @@ process TWB_FILTER {
     """
     # Filter each per-chromosome CSV
     for csv in ${csvs}; do
-        chr=\$(basename \${csv} | rev | cut -d. -f3 | rev)
+        chr=\$(basename \${csv} | rev | cut -d. -f4 | rev)
         name=${sample}.\${chr}
         if [ \$(wc -l < \${csv}) -le 1 ]; then
             echo "Skipping \${csv}: no data rows found"
@@ -40,8 +40,9 @@ process TWB_FILTER {
                 -f delta_total_edit_bp:gte:2 \
                 --sample-label '""=foo' \
                 -R \${name}.filter1.report.json
+            gzip \${name}.filter1.csv
 
-            twb cli -O \${name}.filter1.csv \
+            twb cli -O \${name}.filter1.csv.gz \
                 -o \${name}.filter2.csv \
                 -f ts_2_3_max:gte:10 \
                 -f tsm_copy_identity:eq:1 \
@@ -50,23 +51,26 @@ process TWB_FILTER {
                 -f delta_total_edit_bp:gte:2 \
                 --sample-label '""=foo' \
                 -R \${name}.filter2.report.json
-
-            twb cli -O \${name}.filter2.csv \
+            gzip \${name}.filter2.csv
+            
+            twb cli -O \${name}.filter2.csv.gz \
                 -o \${name}.filter3.csv \
                 --query-json ${twb_filter3} \
                 --sample-label '""=foo' \
                 -R \${name}.filter3.report.json
+            gzip \${name}.filter3.csv
+            
         fi
     done
 
     # Concatenate all filtered CSVs into one file
-    filter1_files=\$(ls ${sample}.*.filter1.csv | sort -V)
-    filter2_files=\$(ls ${sample}.*.filter2.csv | sort -V)
-    filter3_files=\$(ls ${sample}.*.filter3.csv | sort -V)
+    filter1_files=\$(ls ${sample}.*.filter1.csv.gz | sort -V)
+    filter2_files=\$(ls ${sample}.*.filter2.csv.gz | sort -V)
+    filter3_files=\$(ls ${sample}.*.filter3.csv.gz | sort -V)
 
-    csvtk concat \${filter1_files}  -o ${sample}.filter1.csv
-    csvtk concat \${filter2_files}  -o ${sample}.filter2.csv
-    csvtk concat \${filter3_files}  -o ${sample}.filter3.csv
+    csvtk concat \${filter1_files} | gzip -c > ${sample}.filter1.csv.gz
+    csvtk concat \${filter2_files} | gzip -c > ${sample}.filter2.csv.gz
+    csvtk concat \${filter3_files} | gzip -c > ${sample}.filter3.csv.gz
 
     filter1_files=\$(ls ${sample}.*.filter1.report.json | sort -V)
     filter2_files=\$(ls ${sample}.*.filter2.report.json | sort -V)

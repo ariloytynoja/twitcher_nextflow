@@ -3,16 +3,18 @@
  */
 
 process DOWNLOAD_DATABASE {
+    tag "${version}"
     label 'download'
 
-    storeDir "${params.db_dir}"
+    storeDir "${params.db_dir}/${version}"
 
     input:
     val version
 
     output:
-    path "known.chr*.db",      emit: dbs
-    val true,                  emit: done
+    path "known.chr*.db",               emit: dbs
+    val "${params.db_dir}/${version}",  emit: db_dir
+    val true,                           emit: done
 
     script:
     def src      = params.db_url

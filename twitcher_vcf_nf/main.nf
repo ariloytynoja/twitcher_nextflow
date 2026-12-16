@@ -47,8 +47,11 @@ workflow {
     if (params.download_db) {
         DOWNLOAD_DATABASE(TWITCHER_VERSION.out.version)
         db_download_done = DOWNLOAD_DATABASE.out.done
+        db_directory = DOWNLOAD_DATABASE.out.db_dir
     } else {
         db_download_done = Channel.value(true)
+        db_directory     = TWITCHER_VERSION.out.version
+                           .map { version -> "${params.db_dir}/${version}" }
     }
 
     if (params.bam) {
@@ -116,7 +119,7 @@ workflow {
             .combine(DOWNLOAD_STRATIFICATION.out.bed)
             .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
             .combine(chromosomes_ch)
-            .combine(db_download_done)
+            .combine(db_directory)
             
         TWITCHER_VCF(twitcher_input_ch)
         csv_ch = TWITCHER_VCF.out.csv
@@ -133,7 +136,7 @@ workflow {
             .combine(DOWNLOAD_STRATIFICATION.out.bed)
             .combine(DOWNLOAD_STRATIFICATION.out.bed_tbi)
             .combine(chromosomes_ch)
-            .combine(db_download_done)
+            .combine(db_directory)
             
         TWITCHER_VCF_PHASED(twitcher_input_ch)
         csv_ch = TWITCHER_VCF_PHASED.out.csv
